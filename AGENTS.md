@@ -70,7 +70,7 @@ PRs are squash-merged, so the PR title becomes the commit that semantic-release 
 
 If asked to "cut a release" or "bump the version", don't. Check for releasable commits since the last tag (`git log $(git describe --tags --abbrev=0)..HEAD --oneline`). If none exist, say so and ask what change should ship. [RELEASING.md](RELEASING.md) has the full process.
 
-`release.yml` runs on Node 22, because semantic-release 25 needs Node 22.14 or later. Its `setup-node` must not set `registry-url`: semantic-release writes its own npm auth, and a second `.npmrc` causes a 401.
+`release.yml` uses Node 24.11.1 or later in the 24.x line for semantic-release 25 and the bundled npm 11.6.2+ CLI. Leave `registry-url` unset in `setup-node`. Semantic-release handles npm authentication, and a second `.npmrc` causes a 401.
 
 ## Gotchas
 

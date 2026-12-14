@@ -35,9 +35,7 @@ These need to be configured once in GitHub / npm; they are not captured in the r
 
 ### npm
 
-- Create an **Automation** access token on npmjs.com with publish rights for `@mohtasham/md-to-docx`.
-- Save it as the `NPM_TOKEN` secret in GitHub repo settings (Settings → Secrets and variables → Actions).
-- On the package's Settings on npmjs.com, set 2FA mode to **"Authorization only"** (not "Authorization and publishing"), so the automation token can publish without an OTP.
+Configure [trusted publishing](https://docs.npmjs.com/trusted-publishers/) for `@mohtasham/md-to-docx` on npmjs.com. Select GitHub Actions, repository `MohtashamMurshid/md-to-docx`, and workflow `release.yml`. The release job requests an OIDC token with `id-token: write`.
 
 ### GitHub
 
@@ -50,18 +48,15 @@ These need to be configured once in GitHub / npm; they are not captured in the r
 
 ### `[semantic-release]: node version ^22.14.0 || >= 24.10.0 is required`
 
-semantic-release 25+ needs Node 22.14+. The `release.yml` workflow pins `node-version: "22"` for this reason. If you bump the major of `semantic-release`, check its engines field and raise the workflow's Node version accordingly.
+The release job uses Node `^24.11.1`. This meets semantic-release 25's requirements and supplies npm 11.6.2 or newer for `@semantic-release/npm`. The plugin uses the npm CLI on `PATH`. Check both `node --version` and `npm --version` when reproducing a release locally.
 
 ### `EINVALIDNPMTOKEN Invalid npm token` / `401 Unauthorized - GET /-/whoami`
 
-Two common causes:
-
-1. The `NPM_TOKEN` secret is a Publish or Read-only token. Only **Automation** classic tokens or **Granular** tokens with "Bypass 2FA" work in CI. On npmjs.com → Access Tokens, the token must show a green check under the "Bypass 2FA" column.
-2. The `setup-node` step has `registry-url:` set. Do not set it — semantic-release writes its own `.npmrc` from `NPM_TOKEN`, and `setup-node` writing a second `.npmrc` expecting `NODE_AUTH_TOKEN` causes npm to use the wrong auth header.
+If semantic-release falls back to `NPM_TOKEN`, check that the token is valid and has publish access. Leave `registry-url` unset in `setup-node` so its `.npmrc` does not conflict with the one semantic-release writes.
 
 ### `OIDC token exchange error - package not found`
 
-Informational only. semantic-release tries OIDC first, and because this package is not configured as a Trusted Publisher on npmjs.com, it falls back to `NPM_TOKEN`. This is expected; no action needed.
+Check that the trusted publisher on npmjs.com matches the repository and workflow filename, and that the release job still has `id-token: write`.
 
 ### Release bot commit triggered another release run
 

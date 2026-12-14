@@ -111,6 +111,9 @@
     "unified": "^11.0.5"
   },
   "overrides": {
+    "@semantic-release/npm@13.2.0": {
+      "npm": "npm:noop-package@1.0.0"
+    },
     "postcss": "8.5.28"
   },
   "engines": {
